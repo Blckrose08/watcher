@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="Theresav Watcher — Rust-Powered Filesystem Watching Engine">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b101b"/>
+      <stop offset="55%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="400" rx="18" fill="url(#bg)"/>
+  <circle cx="240" cy="200" r="170" fill="url(#glow)"/>
+
+  <!-- Subtle grid -->
+  <g stroke="#1e293b" stroke-width="1" opacity="0.6">
+    <line x1="0" y1="100" x2="1200" y2="100"/>
+    <line x1="0" y1="200" x2="1200" y2="200"/>
+    <line x1="0" y1="300" x2="1200" y2="300"/>
+    <line x1="300" y1="0" x2="300" y2="400"/>
+    <line x1="600" y1="0" x2="600" y2="400"/>
+    <line x1="900" y1="0" x2="900" y2="400"/>
+  </g>
+
+  <!-- Radar / Eye Emblem -->
+  <g transform="translate(240, 200)">
+    <circle r="102" fill="none" stroke="#1e293b" stroke-width="2"/>
+    <circle r="76" fill="none" stroke="url(#accent)" stroke-width="2.5" stroke-dasharray="10 6"/>
+    <path d="M-84,0 C-45,-52 45,-52 84,0 C45,52 -45,52 -84,0 Z" fill="#0f172a" stroke="url(#accent)" stroke-width="4"/>
+    <circle r="26" fill="#0b101b" stroke="#22d3ee" stroke-width="3.5"/>
+    <circle r="10" fill="#f97316"/>
+    <!-- Tree nodes -->
+    <circle cx="-62" cy="-58" r="5" fill="#22d3ee"/>
+    <circle cx="62" cy="-58" r="5" fill="#f97316"/>
+    <circle cx="62" cy="58" r="5" fill="#22d3ee"/>
+    <circle cx="-62" cy="58" r="5" fill="#f97316"/>
+  </g>
+
+  <!-- Title & Subtitle -->
+  <text x="395" y="175" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="56" font-weight="800" letter-spacing="2" fill="#f8fafc">
+    THERESAV WATCHER
+  </text>
+  <rect x="395" y="196" width="420" height="4" rx="2" fill="url(#accent)"/>
+  <text x="395" y="238" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="22" font-weight="500" fill="#94a3b8">
+    Rust-Powered Cross-Platform Filesystem Watching Engine
+  </text>
+
+  <!-- Feature Pills -->
+  <g transform="translate(395, 268)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600">
+    <rect x="0" y="0" width="96" height="30" rx="6" fill="#1e293b" stroke="#334155"/>
+    <text x="48" y="20" text-anchor="middle" fill="#f97316">Rust Core</text>
+
+    <rect x="110" y="0" width="94" height="30" rx="6" fill="#1e293b" stroke="#334155"/>
+    <text x="157" y="20" text-anchor="middle" fill="#22d3ee">N-API ESM</text>
+
+    <rect x="218" y="0" width="120" height="30" rx="6" fill="#1e293b" stroke="#334155"/>
+    <text x="278" y="20" text-anchor="middle" fill="#e2e8f0">openat2 Safe</text>
+
+    <rect x="352" y="0" width="118" height="30" rx="6" fill="#1e293b" stroke="#334155"/>
+    <text x="411" y="20" text-anchor="middle" fill="#a7f3d0">Node &amp; Bun</text>
+  </g>
+</svg>

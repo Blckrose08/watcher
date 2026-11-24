@@ -1,0 +1,12 @@
+[package]
+name = "theresav-backend-linux"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+libc = { workspace = true }
+parking_lot = { workspace = true }
+thiserror = { workspace = true }
+theresav-events = { workspace = true }
+theresav-security = { workspace = true }

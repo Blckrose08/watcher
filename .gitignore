@@ -1,0 +1,6 @@
+/target/
+/node_modules/
+**/*.rs.bk
+*.tgz
+packages/npm/native/*.node
+.DS_Store

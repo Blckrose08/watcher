@@ -1,0 +1,11 @@
+[package]
+name = "theresav-backend-windows"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+parking_lot = { workspace = true }
+thiserror = { workspace = true }
+theresav-events = { workspace = true }
+theresav-security = { workspace = true }

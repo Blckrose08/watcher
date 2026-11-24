@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'bun:test';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { watch } from '../../packages/npm/index.mjs';
+
+function waitForEvent(events, predicate, timeoutMs = 3000) {
+  return new Promise((resolve, reject) => {
+    const start = Date.now();
+    const timer = setInterval(() => {
+      const found = events.find(predicate);
+      if (found) {
+        clearInterval(timer);
+        resolve(found);
+      } else if (Date.now() - start > timeoutMs) {
+        clearInterval(timer);
+        reject(new Error(`Timed out waiting for event. Collected: ${JSON.stringify(events)}`));
+      }
+    }, 20);
+  });
+}
+
+describe('Bun integration', () => {
+  it('watches file add, modify, and unlink via native N-API addon', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'theresav-bun-int-'));
+    const events = [];
+
+    const watcher = await watch(dir, {
+      recursive: true,
+      debounce: 20,
+      awaitWriteFinish: false,
+    });
+
+    watcher.on('add', (e) => events.push(e));
+    watcher.on('change', (e) => events.push(e));
+    watcher.on('unlink', (e) => events.push(e));
+
+    try {
+      const status = await watcher.getStatus();
+      expect(status.running).toBe(true);
+
+      const target = join(dir, 'bun-test.txt');
+      writeFileSync(target, 'hello bun');
+      await waitForEvent(events, (e) => e.type === 'add' && e.path === target);
+
+      writeFileSync(target, 'hello bun updated');
+      await waitForEvent(events, (e) => e.type === 'change' && e.path === target);
+
+      rmSync(target);
+      await waitForEvent(events, (e) => e.type === 'unlink' && e.path === target);
+    } finally {
+      await watcher.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

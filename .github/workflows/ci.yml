@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Run Rust tests
+        run: cargo test --workspace
+      - name: Build N-API addon
+        run: cargo build --release -p theresav-watcher-node
+
+  js-runtimes:
+    name: Node.js & Bun (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - name: Build native addon
+        run: cargo build --release -p theresav-watcher-node
+      - name: Stage native binary
+        shell: bash
+        run: |
+          mkdir -p packages/npm/native
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            cp target/release/libtheresav_watcher_node.so packages/npm/native/theresav-watcher.linux-x64-gnu.node
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            cp target/release/libtheresav_watcher_node.dylib packages/npm/native/theresav-watcher.darwin-arm64.node || cp target/release/libtheresav_watcher_node.dylib packages/npm/native/theresav-watcher.darwin-x64.node
+          else
+            cp target/release/theresav_watcher_node.dll packages/npm/native/theresav-watcher.win32-x64-msvc.node
+          fi
+      - name: Run Node.js integration & security tests
+        run: node --test tests/integration/node.test.mjs tests/security/security.test.mjs tests/stress/stress.test.mjs
+      - name: Run Bun integration tests
+        run: bun test tests/integration/bun.test.mjs

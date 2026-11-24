@@ -1,0 +1,51 @@
+{
+  "name": "@theresav/watcher",
+  "version": "0.1.1",
+  "description": "Independent, high-performance, cross-platform filesystem watching library powered by Rust",
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    }
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "loader.mjs",
+    "native/*.node",
+    "assets/banner.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0",
+    "bun": ">=1.0.0"
+  },
+  "keywords": [
+    "watcher",
+    "filesystem",
+    "fs",
+    "inotify",
+    "fsevents",
+    "readdirectorychangesw",
+    "rust",
+    "napi",
+    "esm"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/theresav/watcher.git"
+  },
+  "optionalDependencies": {
+    "@theresav/watcher-linux-x64-gnu": "0.1.0",
+    "@theresav/watcher-linux-arm64-gnu": "0.1.0",
+    "@theresav/watcher-darwin-x64": "0.1.0",
+    "@theresav/watcher-darwin-arm64": "0.1.0",
+    "@theresav/watcher-win32-x64-msvc": "0.1.0",
+    "@theresav/watcher-win32-arm64-msvc": "0.1.0"
+  }
+}

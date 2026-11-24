@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/events",
+    "crates/security",
+    "crates/snapshot",
+    "crates/backends/linux",
+    "crates/backends/windows",
+    "crates/backends/macos",
+    "crates/backends/polling",
+    "crates/engine",
+    "crates/recovery",
+    "crates/core",
+    "bindings/node",
+]
+
+[workspace.package]
+version = "0.1.1"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+libc = "0.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+parking_lot = "0.12"
+
+theresav-events = { path = "crates/events" }
+theresav-security = { path = "crates/security" }
+theresav-snapshot = { path = "crates/snapshot" }
+theresav-backend-linux = { path = "crates/backends/linux" }
+theresav-backend-windows = { path = "crates/backends/windows" }
+theresav-backend-macos = { path = "crates/backends/macos" }
+theresav-backend-polling = { path = "crates/backends/polling" }
+theresav-engine = { path = "crates/engine" }
+theresav-recovery = { path = "crates/recovery" }
+theresav-core = { path = "crates/core" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+strip = false

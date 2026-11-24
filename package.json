@@ -1,0 +1,14 @@
+{
+  "name": "@theresav/watcher-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build:native": "cargo build --release -p theresav-watcher-node",
+    "test:node": "node --test tests/integration/node.test.mjs",
+    "test:bun": "bun test tests/integration/bun.test.mjs",
+    "test:security": "node --test tests/security/security.test.mjs",
+    "bench": "node benchmarks/bench.mjs"
+  }
+}
