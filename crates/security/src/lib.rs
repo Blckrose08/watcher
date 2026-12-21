@@ -252,7 +252,8 @@ impl RootBoundary {
         #[cfg(windows)]
         let canonical = {
             let text = canonical.to_string_lossy();
-            match text.strip_prefix(r"\?") {
+            let bs = char::from(92u8);
+            match text.strip_prefix(&format!("{bs}{bs}?{bs}")) {
                 Some(stripped) => PathBuf::from(stripped),
                 None => canonical,
             }
