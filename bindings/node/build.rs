@@ -35,42 +35,42 @@ fn main() {
         let mut def = String::from("LIBRARY node.exe\nEXPORTS\n");
         for s in symbols {
             def.push_str(s);
-            def.push_str("\n");
+            def.push('\n');
         }
         let def_path = out.join("node.def");
         std::fs::write(&def_path, def).unwrap();
         let lib_path = out.join("node.lib");
-        let lib_exe = std::env::var("LIB_EXE").unwrap_or_else(|_| {
-            let out = std::process::Command::new(
-                r"C:\Program Files (x86)\Microsoft Visual Studio\Installerswhere.exe",
-            )
-            .args([
-                "-latest",
-                "-products",
-                "*",
-                "-requires",
-                "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
-                "-property",
-                "installationPath",
-            ])
-            .output()
-            .ok();
-            if let Some(o) = out {
-                let base = String::from_utf8_lossy(&o.stdout).trim().to_string();
-                if !base.is_empty() {
-                    let tools = std::path::Path::new(&base).join(r"VC\Tools\MSVC");
-                    if let Ok(entries) = std::fs::read_dir(&tools) {
+        let lib_exe = {
+            let mut found = None;
+            for base in [
+                r"C:\Program Files\Microsoft Visual Studio",
+                r"C:\Program Files (x86)\Microsoft Visual Studio",
+            ] {
+                fn walk(dir: &std::path::Path, depth: usize, found: &mut Option<String>) {
+                    if depth > 8 || found.is_some() {
+                        return;
+                    }
+                    if let Ok(entries) = std::fs::read_dir(dir) {
                         for e in entries.flatten() {
-                            let cand = e.path().join(r"bin\Hostx64d\lib.exe");
-                            if cand.exists() {
-                                return cand.to_string_lossy().to_string();
+                            let path = e.path();
+                            if path.is_dir() {
+                                walk(&path, depth + 1, found);
+                            } else if path.file_name().map(|n| n == "lib.exe").unwrap_or(false)
+                                && path.to_string_lossy().contains("Hostx64")
+                            {
+                                *found = Some(path.to_string_lossy().to_string());
+                                return;
                             }
                         }
                     }
                 }
+                walk(std::path::Path::new(base), 0, &mut found);
+                if found.is_some() {
+                    break;
+                }
             }
-            "lib.exe".to_string()
-        });
+            found.unwrap_or_else(|| "lib.exe".to_string())
+        };
         let status = std::process::Command::new(lib_exe)
             .arg(format!("/def:{}", def_path.display()))
             .arg(format!("/out:{}", lib_path.display()))
