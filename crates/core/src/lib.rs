@@ -169,6 +169,8 @@ struct RootWatch {
     recovery: Arc<RecoveryEngine>,
     backend: Arc<Mutex<Option<BackendHandle>>>,
     thread: Mutex<Option<JoinHandle<()>>>,
+    companion: Mutex<Option<Arc<PollingBackend>>>,
+    companion_thread: Mutex<Option<JoinHandle<()>>>,
 }
 
 type EventCallback = Arc<dyn Fn(WatchEvent) + Send + Sync>;
@@ -279,6 +281,8 @@ impl Watcher {
             recovery: Arc::clone(&recovery),
             backend: Arc::new(Mutex::new(None)),
             thread: Mutex::new(None),
+            companion: Mutex::new(None),
+            companion_thread: Mutex::new(None),
         });
 
         let initial_snap = if self.options.use_polling {
@@ -409,6 +413,7 @@ impl Watcher {
                             })
                             .map_err(|e| CoreError::Backend(e.to_string()))?;
                         *rw.thread.lock() = Some(handle);
+                        self.spawn_polling_companion(rw, &boundary, &ignore, &closed, &tx);
                         return Ok(());
                     }
                     Err(err) => {
@@ -444,6 +449,7 @@ impl Watcher {
                             })
                             .map_err(|e| CoreError::Backend(e.to_string()))?;
                         *rw.thread.lock() = Some(handle);
+                        self.spawn_polling_companion(rw, &boundary, &ignore, &closed, &tx);
                         return Ok(());
                     }
                     Err(err) => {
@@ -497,6 +503,45 @@ impl Watcher {
             .map_err(|e| CoreError::Backend(e.to_string()))?;
         *rw.thread.lock() = Some(handle);
         Ok(())
+    }
+
+    fn spawn_polling_companion(
+        &self,
+        rw: &Arc<RootWatch>,
+        boundary: &Arc<RootBoundary>,
+        ignore: &Arc<IgnoreMatcher>,
+        closed: &Arc<AtomicBool>,
+        tx: &SyncSender<Vec<RawFsEvent>>,
+    ) {
+        let cfg = PollingBackendConfig {
+            interval_ms: 500,
+            min_interval_ms: 500,
+            scan_options: ScanOptions {
+                recursive: self.options.recursive,
+                max_symlink_depth: self.resource_config.max_symlink_depth,
+                ..ScanOptions::default()
+            },
+        };
+        if let Ok(backend) = PollingBackend::new(cfg) {
+            let backend = Arc::new(backend);
+            *rw.companion.lock() = Some(Arc::clone(&backend));
+            let b = Arc::clone(&backend);
+            let boundary = Arc::clone(boundary);
+            let ignore = Arc::clone(ignore);
+            let closed = Arc::clone(closed);
+            let tx = tx.clone();
+            let handle = thread::Builder::new()
+                .name("theresav-polling-companion".into())
+                .spawn(move || {
+                    b.run_loop(&boundary, None, &|p, d| ignore.is_ignored(p, d), |evs| {
+                        if !closed.load(Ordering::Acquire) {
+                            let _ = tx.try_send(evs);
+                        }
+                    });
+                })
+                .ok();
+            *rw.companion_thread.lock() = handle;
+        }
     }
 
     fn spawn_processor(self: &Arc<Self>, raw_rx: Receiver<Vec<RawFsEvent>>) {
@@ -733,7 +778,13 @@ impl Watcher {
             if let Some(b) = rw.backend.lock().take() {
                 b.stop();
             }
+            if let Some(c) = rw.companion.lock().take() {
+                c.stop();
+            }
             if let Some(h) = rw.thread.lock().take() {
+                let _ = h.join();
+            }
+            if let Some(h) = rw.companion_thread.lock().take() {
                 let _ = h.join();
             }
         }
