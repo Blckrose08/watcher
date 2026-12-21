@@ -8,3 +8,6 @@ license.workspace = true
 libc = { workspace = true }
 serde = { workspace = true }
 thiserror = { workspace = true }
+
+[lints]
+workspace = true

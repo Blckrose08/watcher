@@ -17,3 +17,6 @@ theresav-backend-linux = { workspace = true }
 theresav-backend-windows = { workspace = true }
 theresav-backend-macos = { workspace = true }
 theresav-backend-polling = { workspace = true }
+
+[lints]
+workspace = true

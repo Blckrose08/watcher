@@ -10,3 +10,6 @@ thiserror = { workspace = true }
 theresav-events = { workspace = true }
 theresav-security = { workspace = true }
 theresav-snapshot = { workspace = true }
+
+[lints]
+workspace = true

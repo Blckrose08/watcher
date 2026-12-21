@@ -8,3 +8,6 @@ license.workspace = true
 parking_lot = { workspace = true }
 theresav-events = { workspace = true }
 theresav-security = { workspace = true }
+
+[lints]
+workspace = true

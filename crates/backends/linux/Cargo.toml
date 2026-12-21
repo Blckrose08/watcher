@@ -10,3 +10,6 @@ parking_lot = { workspace = true }
 thiserror = { workspace = true }
 theresav-events = { workspace = true }
 theresav-security = { workspace = true }
+
+[lints]
+workspace = true
