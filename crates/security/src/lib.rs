@@ -247,6 +247,16 @@ impl RootBoundary {
 
         let canonical = fs::canonicalize(raw_root)
             .map_err(|e| SecurityError::InvalidRoot(format!("{}: {e}", raw_root.display())))?;
+        // Windows canonicalize returns a verbatim \?\ path; strip it so
+        // event paths match the paths callers passed in.
+        #[cfg(windows)]
+        let canonical = {
+            let text = canonical.to_string_lossy();
+            match text.strip_prefix(r"\?") {
+                Some(stripped) => PathBuf::from(stripped),
+                None => canonical,
+            }
+        };
         let meta = fs::metadata(&canonical)?;
         let root_dev = FileIdentity::from_metadata(&meta).map(|id| id.dev);
 
