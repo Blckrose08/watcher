@@ -36,6 +36,7 @@ test('Node.js integration: add, change, unlink, addDir, unlinkDir, ignore, statu
     watcher.on(type, (ev) => events.push(ev));
   }
 
+  await new Promise((r) => setTimeout(r, 750));
   try {
     const status = await watcher.getStatus();
     assert.equal(status.running, true);

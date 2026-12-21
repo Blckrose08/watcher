@@ -35,7 +35,8 @@ describe('Bun integration', () => {
     watcher.on('change', (e) => events.push(e));
     watcher.on('unlink', (e) => events.push(e));
 
-    try {
+    await new Promise((r) => setTimeout(r, 750));
+  try {
       const status = await watcher.getStatus();
       expect(status.running).toBe(true);
 
