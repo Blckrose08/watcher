@@ -525,12 +525,32 @@ impl Watcher {
 
                     let out = match processor.next_wake_delay(Instant::now()) {
                         Some(delay) => match raw_rx.recv_timeout(delay) {
-                            Ok(batch) => processor.ingest(batch, Instant::now()),
+                            Ok(batch) => processor.ingest(
+                                batch
+                                    .into_iter()
+                                    .filter(|e| {
+                                        !watcher
+                                            .ignore
+                                            .is_ignored(&e.path, e.is_dir.unwrap_or(false))
+                                    })
+                                    .collect(),
+                                Instant::now(),
+                            ),
                             Err(RecvTimeoutError::Timeout) => processor.tick(Instant::now()),
                             Err(RecvTimeoutError::Disconnected) => break,
                         },
                         None => match raw_rx.recv() {
-                            Ok(batch) => processor.ingest(batch, Instant::now()),
+                            Ok(batch) => processor.ingest(
+                                batch
+                                    .into_iter()
+                                    .filter(|e| {
+                                        !watcher
+                                            .ignore
+                                            .is_ignored(&e.path, e.is_dir.unwrap_or(false))
+                                    })
+                                    .collect(),
+                                Instant::now(),
+                            ),
                             Err(_) => break,
                         },
                     };

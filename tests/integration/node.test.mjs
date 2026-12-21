@@ -58,7 +58,8 @@ test('Node.js integration: add, change, unlink, addDir, unlinkDir, ignore, statu
     assert.equal(typeof addEv.timestamp, 'number');
     assert.equal(addEv.source, 'native');
 
-    writeFileSync(file, 'console.log(2);');
+    await new Promise((r) => setTimeout(r, 300));
+    writeFileSync(file, 'console.log(22); // changed');
     await waitForEvent(events, (e) => e.type === 'change' && e.path === file);
 
     // Atomic write via temp rename
