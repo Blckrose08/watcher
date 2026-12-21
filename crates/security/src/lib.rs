@@ -185,7 +185,12 @@ impl SymlinkLoopGuard {
     }
 
     /// Registers a directory identity. Returns `Err(SymlinkLoop)` if already visited.
-    pub fn enter(&mut self, path: &Path, meta: &Metadata, depth: usize) -> Result<(), SecurityError> {
+    pub fn enter(
+        &mut self,
+        path: &Path,
+        meta: &Metadata,
+        depth: usize,
+    ) -> Result<(), SecurityError> {
         if depth > self.max_depth {
             return Err(SecurityError::SymlinkLoop(path.to_path_buf()));
         }
@@ -372,7 +377,10 @@ impl RootBoundary {
                 }
             };
             let is_last = idx + 1 == components.len();
-            let base_fd = cur_fd.as_ref().map(|f| f.as_raw_fd()).unwrap_or(root_fd.as_raw_fd());
+            let base_fd = cur_fd
+                .as_ref()
+                .map(|f| f.as_raw_fd())
+                .unwrap_or(root_fd.as_raw_fd());
 
             let c_name = os_str_to_cstring(name)?;
             let mut flags = libc::O_RDONLY | libc::O_CLOEXEC | libc::O_NOFOLLOW;
@@ -389,7 +397,8 @@ impl RootBoundary {
                         return Err(SecurityError::SymlinkBlocked(full_path.to_path_buf()));
                     }
                     // If symlinks are explicitly allowed, resolve via canonicalize and verify containment.
-                    let resolved = fs::canonicalize(full_path).map_err(|e| map_io_err(e, full_path))?;
+                    let resolved =
+                        fs::canonicalize(full_path).map_err(|e| map_io_err(e, full_path))?;
                     if !resolved.starts_with(&self.root_path) {
                         return Err(SecurityError::OutsideRoot(full_path.to_path_buf()));
                     }
@@ -401,7 +410,9 @@ impl RootBoundary {
             let owned = unsafe { OwnedFd::from_raw_fd(next_raw) };
             if !self.allow_mount_crossing {
                 let meta = fstat_fd(owned.as_raw_fd()).map_err(|e| map_io_err(e, full_path))?;
-                if let (Some(root_dev), Some(id)) = (self.root_dev, FileIdentity::from_metadata(&meta)) {
+                if let (Some(root_dev), Some(id)) =
+                    (self.root_dev, FileIdentity::from_metadata(&meta))
+                {
                     if id.dev != root_dev {
                         return Err(SecurityError::MountBoundaryCrossed(full_path.to_path_buf()));
                     }
@@ -632,13 +643,18 @@ mod tests {
 
         assert!(boundary.validate_path(Path::new("../etc/passwd")).is_err());
         assert!(boundary.validate_path(Path::new("sub/file.txt")).is_ok());
-        assert!(boundary.safe_symlink_metadata(Path::new("sub/file.txt")).is_ok());
+        assert!(boundary
+            .safe_symlink_metadata(Path::new("sub/file.txt"))
+            .is_ok());
 
         #[cfg(unix)]
         {
             let res = boundary.safe_symlink_metadata(Path::new("sub/evil_link"));
             assert!(
-                matches!(res, Err(SecurityError::SymlinkBlocked(_)) | Err(SecurityError::OutsideRoot(_))),
+                matches!(
+                    res,
+                    Err(SecurityError::SymlinkBlocked(_)) | Err(SecurityError::OutsideRoot(_))
+                ),
                 "expected symlink or outside-root block, got {res:?}"
             );
         }

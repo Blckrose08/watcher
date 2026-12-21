@@ -22,9 +22,13 @@ fn polling_fallback_detects_changes() {
         ..Default::default()
     };
 
-    let watcher = Watcher::start(vec![&tmp], opts, Some(move |ev| {
-        let _ = tx.send(ev);
-    }))
+    let watcher = Watcher::start(
+        vec![&tmp],
+        opts,
+        Some(move |ev| {
+            let _ = tx.send(ev);
+        }),
+    )
     .unwrap();
 
     assert_eq!(watcher.get_status().backend, "polling");

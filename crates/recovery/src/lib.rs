@@ -11,7 +11,9 @@ use thiserror::Error;
 
 use theresav_events::{EventSource, EventType, WatchEvent};
 use theresav_security::RootBoundary;
-use theresav_snapshot::{capture_snapshot, diff_snapshots, ScanOptions, SnapshotError, SnapshotTree};
+use theresav_snapshot::{
+    capture_snapshot, diff_snapshots, ScanOptions, SnapshotError, SnapshotTree,
+};
 
 #[derive(Debug, Error)]
 pub enum RecoveryError {
@@ -199,7 +201,9 @@ mod tests {
         let engine = RecoveryEngine::new(4);
         let opts = ScanOptions::default();
 
-        engine.initial_scan(&boundary, &opts, &|_, _| false).unwrap();
+        engine
+            .initial_scan(&boundary, &opts, &|_, _| false)
+            .unwrap();
 
         fs::write(tmp.join("b.txt"), b"2").unwrap();
         fs::remove_file(tmp.join("a.txt")).unwrap();

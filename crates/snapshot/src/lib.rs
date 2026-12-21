@@ -235,14 +235,18 @@ where
         }
 
         if is_dir {
-            if let Err(SecurityError::SymlinkLoop(_)) = loop_guard.enter(&path, &effective_meta, depth + 1) {
+            if let Err(SecurityError::SymlinkLoop(_)) =
+                loop_guard.enter(&path, &effective_meta, depth + 1)
+            {
                 tree.skipped_symlinks += 1;
                 continue;
             }
         }
 
-        tree.entries
-            .insert(path.clone(), EntryMetadata::from_fs_metadata(&effective_meta));
+        tree.entries.insert(
+            path.clone(),
+            EntryMetadata::from_fs_metadata(&effective_meta),
+        );
 
         if is_dir && options.recursive {
             scan_dir_recursive(
@@ -351,7 +355,9 @@ mod tests {
         let opts = ScanOptions::default();
 
         let snap1 = capture_snapshot(&boundary, &opts, &|_, _| false).unwrap();
-        assert!(snap1.entries.contains_key(&boundary.root_path().join("dir_a/one.txt")));
+        assert!(snap1
+            .entries
+            .contains_key(&boundary.root_path().join("dir_a/one.txt")));
 
         // Modify, add, and rename dir
         fs::write(tmp.join("dir_a/one.txt"), b"123456").unwrap();

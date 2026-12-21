@@ -113,11 +113,7 @@ extern "C" {
         property_count: usize,
         properties: *const napi_property_descriptor,
     ) -> napi_status;
-    fn napi_throw_error(
-        env: napi_env,
-        code: *const c_char,
-        msg: *const c_char,
-    ) -> napi_status;
+    fn napi_throw_error(env: napi_env, code: *const c_char, msg: *const c_char) -> napi_status;
     fn napi_create_threadsafe_function(
         env: napi_env,
         func: napi_value,
@@ -137,10 +133,8 @@ extern "C" {
         is_blocking: i32,
     ) -> napi_status;
     fn napi_release_threadsafe_function(func: napi_threadsafe_function, mode: i32) -> napi_status;
-    fn napi_unref_threadsafe_function(
-        env: napi_env,
-        func: napi_threadsafe_function,
-    ) -> napi_status;
+    fn napi_unref_threadsafe_function(env: napi_env, func: napi_threadsafe_function)
+        -> napi_status;
 }
 
 struct WatcherHandle {
@@ -277,7 +271,12 @@ unsafe extern "C" fn create_watcher(env: napi_env, info: napi_callback_info) -> 
     } != NAPI_OK
         || argc < 3
     {
-        return unsafe { throw_js_error(env, "createWatcher(pathsJson, optionsJson, callback) requires 3 arguments") };
+        return unsafe {
+            throw_js_error(
+                env,
+                "createWatcher(pathsJson, optionsJson, callback) requires 3 arguments",
+            )
+        };
     }
 
     let paths_json = match unsafe { read_utf8_arg(env, argv[0]) } {
@@ -392,8 +391,16 @@ unsafe extern "C" fn watcher_close(env: napi_env, info: napi_callback_info) -> n
     let mut argc: usize = 1;
     let mut argv = [ptr::null_mut(); 1];
     // SAFETY: `argv` has length 1.
-    if unsafe { napi_get_cb_info(env, info, &mut argc, argv.as_mut_ptr(), ptr::null_mut(), ptr::null_mut()) }
-        != NAPI_OK
+    if unsafe {
+        napi_get_cb_info(
+            env,
+            info,
+            &mut argc,
+            argv.as_mut_ptr(),
+            ptr::null_mut(),
+            ptr::null_mut(),
+        )
+    } != NAPI_OK
         || argc < 1
     {
         return unsafe { throw_js_error(env, "watcherClose(handle) requires 1 argument") };
@@ -411,8 +418,16 @@ unsafe extern "C" fn watcher_close(env: napi_env, info: napi_callback_info) -> n
 unsafe extern "C" fn watcher_unwatch(env: napi_env, info: napi_callback_info) -> napi_value {
     let mut argc: usize = 2;
     let mut argv = [ptr::null_mut(); 2];
-    if unsafe { napi_get_cb_info(env, info, &mut argc, argv.as_mut_ptr(), ptr::null_mut(), ptr::null_mut()) }
-        != NAPI_OK
+    if unsafe {
+        napi_get_cb_info(
+            env,
+            info,
+            &mut argc,
+            argv.as_mut_ptr(),
+            ptr::null_mut(),
+            ptr::null_mut(),
+        )
+    } != NAPI_OK
         || argc < 2
     {
         return unsafe { throw_js_error(env, "watcherUnwatch(handle, path) requires 2 arguments") };
@@ -436,8 +451,16 @@ unsafe extern "C" fn watcher_unwatch(env: napi_env, info: napi_callback_info) ->
 unsafe extern "C" fn watcher_add_path(env: napi_env, info: napi_callback_info) -> napi_value {
     let mut argc: usize = 2;
     let mut argv = [ptr::null_mut(); 2];
-    if unsafe { napi_get_cb_info(env, info, &mut argc, argv.as_mut_ptr(), ptr::null_mut(), ptr::null_mut()) }
-        != NAPI_OK
+    if unsafe {
+        napi_get_cb_info(
+            env,
+            info,
+            &mut argc,
+            argv.as_mut_ptr(),
+            ptr::null_mut(),
+            ptr::null_mut(),
+        )
+    } != NAPI_OK
         || argc < 2
     {
         return unsafe { throw_js_error(env, "watcherAddPath(handle, path) requires 2 arguments") };
@@ -460,8 +483,16 @@ unsafe extern "C" fn watcher_add_path(env: napi_env, info: napi_callback_info) -
 unsafe extern "C" fn watcher_get_watched(env: napi_env, info: napi_callback_info) -> napi_value {
     let mut argc: usize = 1;
     let mut argv = [ptr::null_mut(); 1];
-    if unsafe { napi_get_cb_info(env, info, &mut argc, argv.as_mut_ptr(), ptr::null_mut(), ptr::null_mut()) }
-        != NAPI_OK
+    if unsafe {
+        napi_get_cb_info(
+            env,
+            info,
+            &mut argc,
+            argv.as_mut_ptr(),
+            ptr::null_mut(),
+            ptr::null_mut(),
+        )
+    } != NAPI_OK
         || argc < 1
     {
         return unsafe { throw_js_error(env, "watcherGetWatched(handle) requires 1 argument") };
@@ -477,8 +508,16 @@ unsafe extern "C" fn watcher_get_watched(env: napi_env, info: napi_callback_info
 unsafe extern "C" fn watcher_get_status(env: napi_env, info: napi_callback_info) -> napi_value {
     let mut argc: usize = 1;
     let mut argv = [ptr::null_mut(); 1];
-    if unsafe { napi_get_cb_info(env, info, &mut argc, argv.as_mut_ptr(), ptr::null_mut(), ptr::null_mut()) }
-        != NAPI_OK
+    if unsafe {
+        napi_get_cb_info(
+            env,
+            info,
+            &mut argc,
+            argv.as_mut_ptr(),
+            ptr::null_mut(),
+            ptr::null_mut(),
+        )
+    } != NAPI_OK
         || argc < 1
     {
         return unsafe { throw_js_error(env, "watcherGetStatus(handle) requires 1 argument") };
@@ -494,8 +533,16 @@ unsafe extern "C" fn watcher_get_status(env: napi_env, info: napi_callback_info)
 unsafe extern "C" fn watcher_rescan(env: napi_env, info: napi_callback_info) -> napi_value {
     let mut argc: usize = 1;
     let mut argv = [ptr::null_mut(); 1];
-    if unsafe { napi_get_cb_info(env, info, &mut argc, argv.as_mut_ptr(), ptr::null_mut(), ptr::null_mut()) }
-        != NAPI_OK
+    if unsafe {
+        napi_get_cb_info(
+            env,
+            info,
+            &mut argc,
+            argv.as_mut_ptr(),
+            ptr::null_mut(),
+            ptr::null_mut(),
+        )
+    } != NAPI_OK
         || argc < 1
     {
         return unsafe { throw_js_error(env, "watcherRescan(handle) requires 1 argument") };
@@ -526,10 +573,7 @@ const fn prop(name: *const c_char, method: napi_callback) -> napi_property_descr
 
 /// Standard Node-API v1+ module entry point recognized by Node.js and Bun.
 #[no_mangle]
-pub unsafe extern "C" fn napi_register_module_v1(
-    env: napi_env,
-    exports: napi_value,
-) -> napi_value {
+pub unsafe extern "C" fn napi_register_module_v1(env: napi_env, exports: napi_value) -> napi_value {
     let props = [
         prop(c"createWatcher".as_ptr(), Some(create_watcher)),
         prop(c"watcherClose".as_ptr(), Some(watcher_close)),

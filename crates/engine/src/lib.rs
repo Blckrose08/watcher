@@ -40,8 +40,12 @@ impl IgnoreMatcher {
                 continue;
             }
             // Fast path: plain segment name (e.g., "node_modules", ".git", "dist")
-            if !pat.contains('/') && !pat.contains('\\') && !pat.contains('*') && !pat.contains('?') {
-                if path.components().any(|c| c.as_os_str().to_string_lossy() == *pat) {
+            if !pat.contains('/') && !pat.contains('\\') && !pat.contains('*') && !pat.contains('?')
+            {
+                if path
+                    .components()
+                    .any(|c| c.as_os_str().to_string_lossy() == *pat)
+                {
                     return true;
                 }
                 continue;
@@ -229,13 +233,25 @@ impl EventProcessor {
                     if !(self.config.atomic && !is_dir && is_temp_artifact(&raw.path)) {
                         let ev_type = match raw.kind {
                             RawEventKind::Create => {
-                                if is_dir { EventType::AddDir } else { EventType::Add }
+                                if is_dir {
+                                    EventType::AddDir
+                                } else {
+                                    EventType::Add
+                                }
                             }
                             RawEventKind::Modify => {
-                                if is_dir { return; } else { EventType::Change }
+                                if is_dir {
+                                    return;
+                                } else {
+                                    EventType::Change
+                                }
                             }
                             RawEventKind::Delete => {
-                                if is_dir { EventType::UnlinkDir } else { EventType::Unlink }
+                                if is_dir {
+                                    EventType::UnlinkDir
+                                } else {
+                                    EventType::Unlink
+                                }
                             }
                             _ => unreachable!(),
                         };
@@ -346,7 +362,8 @@ impl EventProcessor {
 
     fn was_recently_deleted(&mut self, path: &Path, now: Instant) -> bool {
         if let Some(ts) = self.recent_deletes.get(path).copied() {
-            if now.duration_since(ts) <= Duration::from_millis(self.config.debounce_ms.max(100) * 2) {
+            if now.duration_since(ts) <= Duration::from_millis(self.config.debounce_ms.max(100) * 2)
+            {
                 self.recent_deletes.remove(path);
                 return true;
             }
@@ -534,11 +551,7 @@ mod tests {
 
     #[test]
     fn ignore_matcher_handles_segments_and_globs() {
-        let m = IgnoreMatcher::new(vec![
-            "node_modules".into(),
-            ".git".into(),
-            "*.log".into(),
-        ]);
+        let m = IgnoreMatcher::new(vec!["node_modules".into(), ".git".into(), "*.log".into()]);
         assert!(m.is_ignored(Path::new("/proj/node_modules/pkg/index.js"), false));
         assert!(m.is_ignored(Path::new("/proj/.git/HEAD"), false));
         assert!(m.is_ignored(Path::new("/proj/app.log"), false));
@@ -559,9 +572,27 @@ mod tests {
 
         proc.ingest(
             vec![
-                RawFsEvent::new(RawEventKind::Create, tmp_file.clone(), Some(false), None, EventSource::Native),
-                RawFsEvent::new(RawEventKind::MovedFrom, tmp_file, Some(false), Some(42), EventSource::Native),
-                RawFsEvent::new(RawEventKind::MovedTo, target.clone(), Some(false), Some(42), EventSource::Native),
+                RawFsEvent::new(
+                    RawEventKind::Create,
+                    tmp_file.clone(),
+                    Some(false),
+                    None,
+                    EventSource::Native,
+                ),
+                RawFsEvent::new(
+                    RawEventKind::MovedFrom,
+                    tmp_file,
+                    Some(false),
+                    Some(42),
+                    EventSource::Native,
+                ),
+                RawFsEvent::new(
+                    RawEventKind::MovedTo,
+                    target.clone(),
+                    Some(false),
+                    Some(42),
+                    EventSource::Native,
+                ),
             ],
             t0,
         );
@@ -583,8 +614,20 @@ mod tests {
         let p = PathBuf::from("/proj/a.js");
         proc.ingest(
             vec![
-                RawFsEvent::new(RawEventKind::Modify, p.clone(), Some(false), None, EventSource::Native),
-                RawFsEvent::new(RawEventKind::Modify, p.clone(), Some(false), None, EventSource::Native),
+                RawFsEvent::new(
+                    RawEventKind::Modify,
+                    p.clone(),
+                    Some(false),
+                    None,
+                    EventSource::Native,
+                ),
+                RawFsEvent::new(
+                    RawEventKind::Modify,
+                    p.clone(),
+                    Some(false),
+                    None,
+                    EventSource::Native,
+                ),
             ],
             t0,
         );

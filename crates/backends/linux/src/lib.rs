@@ -141,7 +141,8 @@ mod imp {
 
             let mut pipe_fds = [0 as libc::c_int; 2];
             // SAFETY: `pipe_fds` is a valid 2-element array for `pipe2`.
-            if unsafe { libc::pipe2(pipe_fds.as_mut_ptr(), libc::O_NONBLOCK | libc::O_CLOEXEC) } < 0 {
+            if unsafe { libc::pipe2(pipe_fds.as_mut_ptr(), libc::O_NONBLOCK | libc::O_CLOEXEC) } < 0
+            {
                 return Err(LinuxBackendError::Init(std::io::Error::last_os_error()));
             }
             // SAFETY: `pipe_fds` are valid open file descriptors returned by `pipe2`.
@@ -194,18 +195,21 @@ mod imp {
                 });
             }
 
-            let c_path = CString::new(dir.as_os_str().as_bytes())
-                .map_err(|_| LinuxBackendError::WatchAdd {
+            let c_path = CString::new(dir.as_os_str().as_bytes()).map_err(|_| {
+                LinuxBackendError::WatchAdd {
                     path: dir.to_path_buf(),
                     source: std::io::Error::new(
                         std::io::ErrorKind::InvalidInput,
                         "NUL byte in path",
                     ),
-                })?;
+                }
+            })?;
 
             let mask = self.watch_mask();
             // SAFETY: `inotify_fd` is a valid inotify fd and `c_path` is a NUL-terminated string.
-            let wd = unsafe { libc::inotify_add_watch(self.inotify_fd.as_raw_fd(), c_path.as_ptr(), mask) };
+            let wd = unsafe {
+                libc::inotify_add_watch(self.inotify_fd.as_raw_fd(), c_path.as_ptr(), mask)
+            };
             if wd < 0 {
                 return Err(LinuxBackendError::WatchAdd {
                     path: dir.to_path_buf(),
@@ -477,11 +481,17 @@ mod imp {
                     continue;
                 }
 
-                let cookie = if ev.cookie != 0 { Some(ev.cookie) } else { None };
+                let cookie = if ev.cookie != 0 {
+                    Some(ev.cookie)
+                } else {
+                    None
+                };
 
                 if (ev.mask & libc::IN_MOVED_FROM as u32) != 0 {
                     if is_dir && ev.cookie != 0 {
-                        self.pending_moves.lock().insert(ev.cookie, full_path.clone());
+                        self.pending_moves
+                            .lock()
+                            .insert(ev.cookie, full_path.clone());
                     }
                     out.push(RawFsEvent::new(
                         RawEventKind::MovedFrom,
@@ -628,7 +638,8 @@ mod tests {
 
     #[test]
     fn inotify_detects_create_modify_delete() {
-        let tmp = std::env::temp_dir().join(format!("theresav_inotify_test_{}", std::process::id()));
+        let tmp =
+            std::env::temp_dir().join(format!("theresav_inotify_test_{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(&tmp).unwrap();
 

@@ -10,9 +10,9 @@ use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender};
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender};
 use thiserror::Error;
 
 use theresav_backend_polling::{PollingBackend, PollingBackendConfig};
@@ -205,7 +205,9 @@ impl Watcher {
         let resource_config = options.to_resource_config();
         resource_config.validate()?;
 
-        let queue = Arc::new(BoundedEventQueue::new(resource_config.event_queue_capacity)?);
+        let queue = Arc::new(BoundedEventQueue::new(
+            resource_config.event_queue_capacity,
+        )?);
         let ignore = Arc::new(IgnoreMatcher::new(options.ignore.clone()));
         let (raw_tx, raw_rx) = mpsc::sync_channel::<Vec<RawFsEvent>>(1024);
 
@@ -263,7 +265,9 @@ impl Watcher {
             return Ok(());
         }
 
-        let recovery = Arc::new(RecoveryEngine::new(self.resource_config.max_concurrent_scans));
+        let recovery = Arc::new(RecoveryEngine::new(
+            self.resource_config.max_concurrent_scans,
+        ));
         let scan_opts = ScanOptions {
             recursive: self.options.recursive,
             max_symlink_depth: self.resource_config.max_symlink_depth,
@@ -321,7 +325,9 @@ impl Watcher {
         let boundary = Arc::clone(&rw.boundary);
         let ignore = Arc::clone(&self.ignore);
         let closed = Arc::clone(&self.closed);
-        let fast_path = self.options.debounce == 0 && !self.options.await_write_finish && !self.options.emit_raw;
+        let fast_path = self.options.debounce == 0
+            && !self.options.await_write_finish
+            && !self.options.emit_raw;
         let atomic = self.options.atomic;
         let weak_self = Arc::downgrade(self);
 
@@ -372,7 +378,9 @@ impl Watcher {
                             EventType::Error,
                             boundary.root_path().to_string_lossy().into_owned(),
                             EventSource::Native,
-                            Some(format!("native backend failed, falling back to polling: {err}")),
+                            Some(format!(
+                                "native backend failed, falling back to polling: {err}"
+                            )),
                         ));
                     }
                 }
@@ -408,7 +416,9 @@ impl Watcher {
                             EventType::Error,
                             boundary.root_path().to_string_lossy().into_owned(),
                             EventSource::Native,
-                            Some(format!("native backend failed, falling back to polling: {err}")),
+                            Some(format!(
+                                "native backend failed, falling back to polling: {err}"
+                            )),
                         ));
                     }
                 }
@@ -441,7 +451,9 @@ impl Watcher {
                             EventType::Error,
                             boundary.root_path().to_string_lossy().into_owned(),
                             EventSource::Native,
-                            Some(format!("native backend failed, falling back to polling: {err}")),
+                            Some(format!(
+                                "native backend failed, falling back to polling: {err}"
+                            )),
                         ));
                     }
                 }
@@ -463,9 +475,8 @@ impl Watcher {
                 ..ScanOptions::default()
             },
         };
-        let backend = Arc::new(
-            PollingBackend::new(poll_cfg).map_err(|e| CoreError::Backend(e.to_string()))?,
-        );
+        let backend =
+            Arc::new(PollingBackend::new(poll_cfg).map_err(|e| CoreError::Backend(e.to_string()))?);
         *self.active_backend_name.lock() = "polling".to_string();
         *rw.backend.lock() = Some(BackendHandle::Polling(Arc::clone(&backend)));
         let b_run = Arc::clone(&backend);
@@ -560,7 +571,11 @@ impl Watcher {
                 if atomic && !is_dir && is_temp_name(&raw.path) {
                     return true;
                 }
-                if is_dir { EventType::AddDir } else { EventType::Add }
+                if is_dir {
+                    EventType::AddDir
+                } else {
+                    EventType::Add
+                }
             }
             RawEventKind::Modify => {
                 if is_dir || (atomic && is_temp_name(&raw.path)) {
@@ -572,11 +587,17 @@ impl Watcher {
                 if atomic && !is_dir && is_temp_name(&raw.path) {
                     return true;
                 }
-                if is_dir { EventType::UnlinkDir } else { EventType::Unlink }
+                if is_dir {
+                    EventType::UnlinkDir
+                } else {
+                    EventType::Unlink
+                }
             }
             _ => return false,
         };
-        if let Ok(ev) = WatchEvent::new(ev_type, raw.path.to_string_lossy().into_owned(), raw.source) {
+        if let Ok(ev) =
+            WatchEvent::new(ev_type, raw.path.to_string_lossy().into_owned(), raw.source)
+        {
             self.emit_event(ev);
         }
         true
@@ -750,9 +771,13 @@ mod tests {
             ..Default::default()
         };
 
-        let watcher = Watcher::start(vec![&tmp], opts, Some(move |ev: WatchEvent| {
-            let _ = tx.send(ev);
-        }))
+        let watcher = Watcher::start(
+            vec![&tmp],
+            opts,
+            Some(move |ev: WatchEvent| {
+                let _ = tx.send(ev);
+            }),
+        )
         .unwrap();
 
         // Wait for ready

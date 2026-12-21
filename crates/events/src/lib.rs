@@ -225,7 +225,11 @@ impl RawFsEvent {
 pub fn validate_event_path(path: &str, event_type: EventType) -> Result<(), EventError> {
     let requires_path = matches!(
         event_type,
-        EventType::Add | EventType::Change | EventType::Unlink | EventType::AddDir | EventType::UnlinkDir
+        EventType::Add
+            | EventType::Change
+            | EventType::Unlink
+            | EventType::AddDir
+            | EventType::UnlinkDir
     );
     if requires_path && path.is_empty() {
         return Err(EventError::EmptyPath);
