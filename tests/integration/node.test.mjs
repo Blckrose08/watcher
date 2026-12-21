@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, renameSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, appendFileSync, rmSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { watch } from '../../packages/npm/index.mjs';
@@ -59,7 +59,7 @@ test('Node.js integration: add, change, unlink, addDir, unlinkDir, ignore, statu
     assert.equal(addEv.source, 'native');
 
     await new Promise((r) => setTimeout(r, 300));
-    writeFileSync(file, 'console.log(22); // changed');
+    appendFileSync(file, '// changed ' + 'x'.repeat(500));
     await waitForEvent(events, (e) => e.type === 'change' && e.path === file);
 
     // Atomic write via temp rename
