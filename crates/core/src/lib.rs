@@ -402,12 +402,15 @@ impl Watcher {
                         *self.active_backend_name.lock() = "ReadDirectoryChangesW".to_string();
                         *rw.backend.lock() = Some(BackendHandle::Windows(Arc::clone(&backend)));
                         let b_run = Arc::clone(&backend);
+                        let boundary_native = Arc::clone(&boundary);
+                        let closed_native = Arc::clone(&closed);
+                        let tx_native = tx.clone();
                         let handle = thread::Builder::new()
                             .name("theresav-win-rdc".into())
                             .spawn(move || {
-                                b_run.run_loop(&boundary, |evs| {
-                                    if !closed.load(Ordering::Acquire) {
-                                        let _ = tx.try_send(evs);
+                                b_run.run_loop(&boundary_native, |evs| {
+                                    if !closed_native.load(Ordering::Acquire) {
+                                        let _ = tx_native.try_send(evs);
                                     }
                                 });
                             })
@@ -438,12 +441,14 @@ impl Watcher {
                         *self.active_backend_name.lock() = "FSEvents".to_string();
                         *rw.backend.lock() = Some(BackendHandle::Macos(Arc::clone(&backend)));
                         let b_run = Arc::clone(&backend);
+                        let closed_native = Arc::clone(&closed);
+                        let tx_native = tx.clone();
                         let handle = thread::Builder::new()
                             .name("theresav-macos-fsevents".into())
                             .spawn(move || {
                                 b_run.run_loop(move |evs| {
-                                    if !closed.load(Ordering::Acquire) {
-                                        let _ = tx.try_send(evs);
+                                    if !closed_native.load(Ordering::Acquire) {
+                                        let _ = tx_native.try_send(evs);
                                     }
                                 });
                             })
