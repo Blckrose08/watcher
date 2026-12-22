@@ -24,7 +24,7 @@ describe('Bun integration', () => {
   it('watches file add, modify, and unlink via native N-API addon', async () => {
     // Canonicalize: watcher events carry the canonical root path, while tmpdir()
   // may be a symlink (/var -> /private/var on macOS) or 8.3 short name (Windows).
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'theresav-bun-int-')));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'theresav-bun-int-'))).replace(String.fromCharCode(92,92,63,92), "");
     const events = [];
 
     const watcher = await watch(dir, {

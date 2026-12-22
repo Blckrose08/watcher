@@ -24,7 +24,7 @@ function waitForEvent(events, predicate, timeoutMs = 3000) {
 test('Node.js integration: add, change, unlink, addDir, unlinkDir, ignore, status, rescan, close', async () => {
   // Canonicalize: watcher events carry the canonical root path, while tmpdir()
   // may be a symlink (/var -> /private/var on macOS) or 8.3 short name (Windows).
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'theresav-node-int-')));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'theresav-node-int-'))).replace(String.fromCharCode(92,92,63,92), "");
   const events = [];
 
   const watcher = await watch(dir, {
