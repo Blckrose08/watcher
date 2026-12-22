@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { mkdtempSync, mkdirSync, writeFileSync, appendFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, realpathSync, mkdirSync, writeFileSync, appendFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { watch } from '../../packages/npm/index.mjs';
@@ -22,7 +22,9 @@ function waitForEvent(events, predicate, timeoutMs = 3000) {
 
 describe('Bun integration', () => {
   it('watches file add, modify, and unlink via native N-API addon', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'theresav-bun-int-'));
+    // Canonicalize: watcher events carry the canonical root path, while tmpdir()
+  // may be a symlink (/var -> /private/var on macOS) or 8.3 short name (Windows).
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'theresav-bun-int-')));
     const events = [];
 
     const watcher = await watch(dir, {

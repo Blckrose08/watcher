@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, appendFileSync, rmSync, renameSync } from 'node:fs';
+import { mkdtempSync, realpathSync, mkdirSync, writeFileSync, appendFileSync, rmSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { watch } from '../../packages/npm/index.mjs';
@@ -22,7 +22,9 @@ function waitForEvent(events, predicate, timeoutMs = 3000) {
 }
 
 test('Node.js integration: add, change, unlink, addDir, unlinkDir, ignore, status, rescan, close', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'theresav-node-int-'));
+  // Canonicalize: watcher events carry the canonical root path, while tmpdir()
+  // may be a symlink (/var -> /private/var on macOS) or 8.3 short name (Windows).
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'theresav-node-int-')));
   const events = [];
 
   const watcher = await watch(dir, {
