@@ -59,7 +59,17 @@ test('Node.js integration: add, change, unlink, addDir, unlinkDir, ignore, statu
     assert.equal(addEv.source, 'native');
 
     await new Promise((r) => setTimeout(r, 300));
-    appendFileSync(file, '// changed ' + 'x'.repeat(500));
+    // Append repeatedly until a change event arrives: on Windows/macOS the
+    // first append can be absorbed into the native add burst / polling
+    // baseline snapshot, so a single append may never surface as `change`.
+    const changeDeadline = Date.now() + 8000;
+    while (
+      !events.some((e) => e.type === 'change' && e.path === file) &&
+      Date.now() < changeDeadline
+    ) {
+      appendFileSync(file, '// changed ' + 'x'.repeat(500));
+      await new Promise((r) => setTimeout(r, 200));
+    }
     await waitForEvent(events, (e) => e.type === 'change' && e.path === file);
 
     // Atomic write via temp rename

@@ -108,11 +108,6 @@ impl PollingBackend {
             };
 
             let diff = diff_snapshots(&prev, &next);
-            eprintln!(
-                "DEBUG poll diff empty={} mod={:?}",
-                diff.is_empty(),
-                diff.modified_files
-            );
             if !diff.is_empty() {
                 let mut batch = Vec::new();
                 for dir in diff.added_dirs {

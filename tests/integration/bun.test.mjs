@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, appendFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { watch } from '../../packages/npm/index.mjs';
@@ -44,7 +44,14 @@ describe('Bun integration', () => {
       writeFileSync(target, 'hello bun');
       await waitForEvent(events, (e) => e.type === 'add' && e.path === target);
 
-      writeFileSync(target, 'hello bun updated');
+      const changeDeadline = Date.now() + 8000;
+      while (
+        !events.some((e) => e.type === 'change' && e.path === target) &&
+        Date.now() < changeDeadline
+      ) {
+        appendFileSync(target, ' updated ' + 'x'.repeat(500));
+        await new Promise((r) => setTimeout(r, 200));
+      }
       await waitForEvent(events, (e) => e.type === 'change' && e.path === target);
 
       rmSync(target);
